@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-dela: 'Dela Gothic One', cursive;
+    --font-sora: 'Sora', sans-serif;
+    --font-space: 'Space Grotesk', sans-serif;
+    --font-fredoka: 'Fredoka', sans-serif;
+    --font-jp: 'M PLUS 1p', sans-serif;
+}
+
+@layer base {
+    body {
+        font-family: var(--font-fredoka);
+    }
+    h1 {
+        font-family: var(--font-dela);
+    }
+    h2 {
+        font-family: var(--font-sora);
+    }
+    h3 {
+        font-family: var(--font-space);
+    }
+}
+
+html,
+body,
+#bentoOverlay {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+#bentoOverlay::-webkit-scrollbar {
+    display: none;
+}
+
+.bg-sumi {
+    background-color: #0c0b0a;
+    background-image: radial-gradient(rgba(200, 29, 37, 0.08) 1px, transparent 0);
+    background-size: 28px 28px;
+}
+
+.writing-vertical {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+}
+
+.bento-card {
+    position: relative;
+    background: #12100e;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.bento-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    background-color: #1c1211;
+    border-color: rgba(200, 29, 37, 0.55);
+    box-shadow: 0 20px 38px -15px rgba(200, 29, 37, 0.28);
+    z-index: 10;
+}
+
+.bento-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        280px circle at var(--mx, -500px) var(--my, -500px),
+        rgba(200, 29, 37, 0.18),
+        transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+}
+
+.bento-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: radial-gradient(
+        220px circle at var(--mx, -500px) var(--my, -500px),
+        rgba(200, 29, 37, 0.85),
+        transparent 70%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+}
+
+.bento-grid:hover .bento-card::after {
+    opacity: 1;
+}
+
+.bento-card:hover::before {
+    opacity: 1;
+}
