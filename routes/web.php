@@ -18,14 +18,16 @@ Route::get('/storage/{path}', function ($path) {
     if (file_exists($fullPath)) {
         return response()->file($fullPath);
     }
-    if (Schema::hasColumn('menus', 'gambar_data')) {
-        $menu = Menu::where('gambar', $path)->first();
-        if ($menu && $menu->gambar_data && preg_match('/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/', $menu->gambar_data, $matches)) {
-            return response(base64_decode($matches[2]), 200)
-                ->header('Content-Type', $matches[1])
-                ->header('Cache-Control', 'public, max-age=86400');
-        }
+    $menu = Menu::where('gambar', $path)->first();
+    if ($menu && $menu->gambar_data && str_contains($menu->gambar_data, ';base64,')) {
+        [$meta, $base64] = explode(';base64,', $menu->gambar_data, 2);
+        $mime = str_replace('data:', '', $meta) ?: 'image/jpeg';
+
+        return response(base64_decode($base64), 200)
+            ->header('Content-Type', $mime)
+            ->header('Cache-Control', 'public, max-age=86400');
     }
+
     abort(404);
 })->where('path', '.*');
 
