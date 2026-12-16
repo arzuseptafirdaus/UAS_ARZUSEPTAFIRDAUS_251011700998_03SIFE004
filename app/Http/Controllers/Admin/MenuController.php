@@ -6,10 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\Menu;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class MenuController extends Controller
 {
+    private function encodeImage($file): string
+    {
+        $mime = $file->getMimeType() ?: 'image/jpeg';
+
+        return 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($file->getRealPath()));
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -22,11 +30,20 @@ class MenuController extends Controller
         ]);
 
         $gambarPath = null;
+        $gambarData = null;
+
         if ($request->hasFile('gambar')) {
-            $gambarPath = $request->file('gambar')->store('menus', 'public');
+            $file = $request->file('gambar');
+            if (Schema::hasColumn('menus', 'gambar_data')) {
+                $ext = $file->getClientOriginalExtension() ?: 'jpg';
+                $gambarPath = 'menus/' . uniqid('menu_', true) . '.' . $ext;
+                $gambarData = $this->encodeImage($file);
+            } else {
+                $gambarPath = $file->store('menus', 'public');
+            }
         }
 
-        Menu::create([
+        $menu = Menu::create([
             'nama_menu' => $validated['nama_menu'],
             'kategori' => $validated['kategori'],
             'harga' => $validated['harga'],
@@ -34,6 +51,11 @@ class MenuController extends Controller
             'deskripsi' => $validated['deskripsi'],
             'gambar' => $gambarPath,
         ]);
+
+        if ($gambarData && Schema::hasColumn('menus', 'gambar_data')) {
+            $menu->gambar_data = $gambarData;
+            $menu->save();
+        }
 
         return redirect()->route('admin.dashboard', ['tab' => 'katalog'])
             ->with('success_menu', 'Menu baru berhasil ditambahkan.')
@@ -62,10 +84,17 @@ class MenuController extends Controller
         ];
 
         if ($request->hasFile('gambar')) {
-            if ($menu->gambar && Storage::disk('public')->exists($menu->gambar)) {
-                Storage::disk('public')->delete($menu->gambar);
+            $file = $request->file('gambar');
+            if (Schema::hasColumn('menus', 'gambar_data')) {
+                $ext = $file->getClientOriginalExtension() ?: 'jpg';
+                $data['gambar'] = 'menus/' . uniqid('menu_', true) . '.' . $ext;
+                $menu->gambar_data = $this->encodeImage($file);
+            } else {
+                if ($menu->gambar && Storage::disk('public')->exists($menu->gambar)) {
+                    Storage::disk('public')->delete($menu->gambar);
+                }
+                $data['gambar'] = $file->store('menus', 'public');
             }
-            $data['gambar'] = $request->file('gambar')->store('menus', 'public');
         }
 
         $menu->update($data);

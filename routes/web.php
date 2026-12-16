@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use App\Models\Menu;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [HomeController::class, 'katalog'])->name('katalog.index');
@@ -14,8 +15,18 @@ Route::get('/katalog', [HomeController::class, 'katalog'])->name('katalog.index'
 Route::get('/storage/{path}', function ($path) {
     abort_if(str_contains($path, '..'), 403);
     $fullPath = storage_path('app/public/' . $path);
-    abort_unless(file_exists($fullPath), 404);
-    return response()->file($fullPath);
+    if (file_exists($fullPath)) {
+        return response()->file($fullPath);
+    }
+    if (Schema::hasColumn('menus', 'gambar_data')) {
+        $menu = Menu::where('gambar', $path)->first();
+        if ($menu && $menu->gambar_data && preg_match('/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/', $menu->gambar_data, $matches)) {
+            return response(base64_decode($matches[2]), 200)
+                ->header('Content-Type', $matches[1])
+                ->header('Cache-Control', 'public, max-age=86400');
+        }
+    }
+    abort(404);
 })->where('path', '.*');
 
 Route::middleware('guest')->group(function () {
