@@ -71,16 +71,18 @@
         <div id="fullMenuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             @forelse ($menus as $menu)
                 @php
-                    $imgSrc = '';
-                    if ($menu->gambar) {
-                        if (\Illuminate\Support\Str::startsWith($menu->gambar, ['http://', 'https://', '/'])) {
-                            $imgSrc = $menu->gambar;
-                        } elseif (file_exists(public_path($menu->gambar))) {
-                            $imgSrc = asset($menu->gambar);
-                        } else {
-                            $imgSrc = asset('storage/' . $menu->gambar);
-                        }
-                    }
+                  $imgSrc = '';
+if (!empty($menu->gambar_data)) {
+    $imgSrc = $menu->gambar_data;
+} elseif ($menu->gambar) {
+    if (\Illuminate\Support\Str::startsWith($menu->gambar, ['http://', 'https://', '/', 'data:'])) {
+        $imgSrc = $menu->gambar;
+    } elseif (file_exists(public_path($menu->gambar))) {
+        $imgSrc = asset($menu->gambar);
+    } else {
+        $imgSrc = asset('storage/' . $menu->gambar);
+    }
+}
                 @endphp
                 <article
                     class="full-menu-item group relative rounded-2xl overflow-hidden bg-[#12100e]/85 backdrop-blur-md border border-[#f2eae1]/12 hover:border-[#c81d25]/60 transition duration-300 flex flex-col cursor-pointer"

@@ -186,16 +186,18 @@
                     @forelse ($menuList as $index => $menu)
                         @php
                             $menuId = $menu->id_menu ?? $menu->id;
-                            $rawImg = $menu->gambar ?? '';
-                            if ($rawImg && \Illuminate\Support\Str::startsWith($rawImg, ['http://', 'https://', '/'])) {
-                                $imgSrc = $rawImg;
-                            } elseif ($rawImg && file_exists(public_path($rawImg))) {
-                                $imgSrc = asset($rawImg);
-                            } elseif ($rawImg) {
-                                $imgSrc = asset('storage/' . $rawImg);
-                            } else {
-                                $imgSrc = asset('menu/ramen1.jpeg');
-                            }
+                           $rawImg = $menu->gambar ?? '';
+if (!empty($menu->gambar_data)) {
+    $imgSrc = $menu->gambar_data;
+} elseif ($rawImg && \Illuminate\Support\Str::startsWith($rawImg, ['http://', 'https://', '/', 'data:'])) {
+    $imgSrc = $rawImg;
+} elseif ($rawImg && file_exists(public_path($rawImg))) {
+    $imgSrc = asset($rawImg);
+} elseif ($rawImg) {
+    $imgSrc = asset('storage/' . $rawImg);
+} else {
+    $imgSrc = asset('menu/ramen1.jpeg');
+}
                             $searchBlob = strtolower(($menu->nama_menu ?? '') . ' ' . ($menu->kategori ?? '') . ' ' . ($menu->deskripsi ?? ''));
                         @endphp
                         <tr

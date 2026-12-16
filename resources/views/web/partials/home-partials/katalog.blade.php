@@ -40,16 +40,18 @@
         <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-0 rounded-2xl overflow-hidden border border-[#f2eae1]/12 bg-[#100e0d]">
             @forelse ($previewMenus as $menu)
                 @php
-                    $imgSrc = '';
-                    if ($menu->gambar) {
-                        if (\Illuminate\Support\Str::startsWith($menu->gambar, ['http://', 'https://', '/'])) {
-                            $imgSrc = $menu->gambar;
-                        } elseif (file_exists(public_path($menu->gambar))) {
-                            $imgSrc = asset($menu->gambar);
-                        } else {
-                            $imgSrc = asset('storage/' . $menu->gambar);
-                        }
-                    }
+                 $imgSrc = '';
+if (!empty($menu->gambar_data)) {
+    $imgSrc = $menu->gambar_data;
+} elseif ($menu->gambar) {
+    if (\Illuminate\Support\Str::startsWith($menu->gambar, ['http://', 'https://', '/', 'data:'])) {
+        $imgSrc = $menu->gambar;
+    } elseif (file_exists(public_path($menu->gambar))) {
+        $imgSrc = asset($menu->gambar);
+    } else {
+        $imgSrc = asset('storage/' . $menu->gambar);
+    }
+}
                 @endphp
                 <article
                     class="menu-item group relative h-72 sm:h-80 overflow-hidden bg-[#12100e] border-b border-r border-[#f2eae1]/8 cursor-pointer"
