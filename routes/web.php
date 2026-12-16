@@ -12,24 +12,7 @@ use Illuminate\Support\Facades\Schema;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [HomeController::class, 'katalog'])->name('katalog.index');
 
-Route::get('/storage/{path}', function ($path) {
-    abort_if(str_contains($path, '..'), 403);
-    $fullPath = storage_path('app/public/' . $path);
-    if (file_exists($fullPath)) {
-        return response()->file($fullPath);
-    }
-    $menu = Menu::where('gambar', $path)->first();
-    if ($menu && $menu->gambar_data && str_contains($menu->gambar_data, ';base64,')) {
-        [$meta, $base64] = explode(';base64,', $menu->gambar_data, 2);
-        $mime = str_replace('data:', '', $meta) ?: 'image/jpeg';
-
-        return response(base64_decode($base64), 200)
-            ->header('Content-Type', $mime)
-            ->header('Cache-Control', 'public, max-age=86400');
-    }
-
-    abort(404);
-})->where('path', '.*');
+Route::get('/storage/{path}', [MenuController::class, 'showImage'])->where('path', '.*');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
